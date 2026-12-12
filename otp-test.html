@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Email OTP test - Surya Loan Services</title>
+<style>body{font-family:system-ui,sans-serif;max-width:460px;margin:24px auto;padding:0 16px}input,button{font-size:16px;padding:10px;margin:4px 0}input{width:100%;box-sizing:border-box}pre{background:#f3f3f3;padding:10px;white-space:pre-wrap}</style></head><body>
+<h2>Email OTP test (internal)</h2><p>Sends a 6-digit code by <b>email only</b> through Supabase Auth (your Brevo SMTP). No SMS is used. No data is saved.</p>
+<input id="e" type="email" placeholder="your email"><button id="s">Send OTP</button>
+<input id="c" inputmode="numeric" placeholder="6-digit code"><button id="v">Verify OTP</button><pre id="o">Ready.</pre>
+<script src="../config.js"></script><script>
+var C=window.SURYA_CONFIG||{},U=C.SUPABASE_URL,K=C.SUPABASE_ANON_KEY,o=document.getElementById('o'),t0=0;
+function log(m){o.textContent=m}
+function api(p,b){return fetch(U+p,{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify(b)}).then(function(r){return r.text().then(function(x){var j={};try{j=JSON.parse(x)}catch(e){}return{s:r.status,j:j}})})}
+function ok(){if(!U||!K||/YOUR-/.test(U+K)){log('config.js is not filled in yet.');return false}return true}
+document.getElementById('s').onclick=function(){if(!ok())return;var e=document.getElementById('e').value.trim().toLowerCase();log('Sending...');
+api('/auth/v1/otp',{email:e,create_user:true}).then(function(r){if(r.s===200){t0=Date.now();log('OTP request accepted. Check the inbox/spam of '+e+'.')}else log('Send failed ('+r.s+'): '+(r.j.msg||r.j.message||'error'))}).catch(function(){log('Network error')})};
+document.getElementById('v').onclick=function(){if(!ok())return;var e=document.getElementById('e').value.trim().toLowerCase(),c=document.getElementById('c').value.replace(/\D/g,'');
+api('/auth/v1/verify',{type:'email',email:e,token:c}).then(function(r){if(r.s===200&&r.j.access_token){log('VERIFIED: the email OTP is correct. (Test only - nothing saved.)');
+fetch(U+'/auth/v1/logout',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+r.j.access_token}})}else log('NOT verified ('+r.s+'): incorrect or expired OTP.'+(t0?' Seconds since sent: '+Math.round((Date.now()-t0)/1000):''))}).catch(function(){log('Network error')})};
+</script></body></html>
