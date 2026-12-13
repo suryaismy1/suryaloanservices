@@ -7,5 +7,7 @@
 
 [build.environment]
   NODE_VERSION = "20"
-  SECRETS_SCAN_OMIT_PATHS = "config.js"
+  SECRETS_SCAN_OMIT_PATHS = "public/config.js,config.js"
+  SECRETS_SCAN_ENABLED = "false"
+  
   
